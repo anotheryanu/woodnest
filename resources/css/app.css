@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    /* WoodNest brand colors — warm earthy tones */
+    --color-wood-50: #fdf8f0;
+    --color-wood-100: #f5ead6;
+    --color-wood-200: #ebcfa6;
+    --color-wood-300: #d4a86a;
+    --color-wood-400: #c48b3f;
+    --color-wood-500: #a06e2e;
+    --color-wood-600: #835a26;
+    --color-wood-700: #6b4720;
+    --color-wood-800: #533719;
+    --color-wood-900: #3d2914;
+    --color-wood-950: #2a1b0d;
+
+    /* Forest green palette for WoodNest landing page */
+    --color-forest-50: #f0f7f0;
+    --color-forest-100: #dcebdc;
+    --color-forest-200: #b8d8b8;
+    --color-forest-300: #8abb8a;
+    --color-forest-400: #5c9e5c;
+    --color-forest-500: #3d8b3d;
+    --color-forest-600: #2d6b2d;
+    --color-forest-700: #245524;
+    --color-forest-800: #1e421e;
+    --color-forest-900: #1a2e1a;
+    --color-forest-950: #0f1f0f;
+
+    /* Charcoal palette */
+    --color-charcoal-800: #2a2a2a;
+    --color-charcoal-900: #1c1c1c;
+    --color-charcoal-950: #121212;
+
+    /* Warm beige palette */
+    --color-beige-50: #faf7f2;
+    --color-beige-100: #f5efe6;
+    --color-beige-200: #ece2d0;
+
+    /* Accent colors — WoodNest warm brown */
+    --color-accent: #6b4720;
+    --color-accent-content: #6b4720;
+    --color-accent-foreground: #fdf8f0;
+}
+
+@layer theme {
+    .dark {
+        --color-accent: #d4a86a;
+        --color-accent-content: #d4a86a;
+        --color-accent-foreground: #2a1b0d;
+    }
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */
