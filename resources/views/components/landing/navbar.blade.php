@@ -27,6 +27,9 @@
             <div class="hidden md:flex items-center gap-3">
                 @if (Route::has('login'))
                     @auth
+                        <a href="{{ route('bookings.index') }}" class="px-3 py-2 rounded-md text-sm font-medium text-wood-200 hover:text-white hover:bg-forest-900/60 transition-colors {{ request()->is('bookings*') ? 'text-white bg-forest-900/70 border border-forest-700/50' : '' }}">
+                            My Bookings
+                        </a>
                         <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-forest-800 hover:bg-forest-700 border border-forest-600/50 shadow-sm transition-all duration-200">
                             <span>Dashboard</span>
                             <svg class="w-4 h-4 text-wood-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -84,6 +87,9 @@
         <div class="pt-4 border-t border-forest-800/60 flex flex-col gap-2">
             @if (Route::has('login'))
                 @auth
+                    <a href="{{ route('bookings.index') }}" class="w-full text-center py-2.5 px-4 rounded-lg text-sm font-semibold text-wood-950 bg-wood-300 hover:bg-wood-200 shadow">
+                        My Bookings
+                    </a>
                     <a href="{{ route('dashboard') }}" class="w-full text-center py-2.5 px-4 rounded-lg text-sm font-semibold text-white bg-forest-800 hover:bg-forest-700 border border-forest-600/50">
                         Dashboard
                     </a>

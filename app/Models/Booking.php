@@ -9,12 +9,44 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
+/**
+ * @property int $id
+ * @property string $booking_code
+ * @property int $user_id
+ * @property int $cabin_id
+ * @property Carbon $check_in_date
+ * @property Carbon $check_out_date
+ * @property int $total_nights
+ * @property int $guests_count
+ * @property string $nightly_price
+ * @property string $cleaning_fee
+ * @property string $service_fee
+ * @property string $total_amount
+ * @property string $status
+ * @property string|null $special_requests
+ * @property Carbon|null $cancelled_at
+ * @property string|null $cancellation_reason
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Cabin $cabin
+ * @property-read Payment|null $payment
+ * @property-read User $user
+ */
 class Booking extends Model
 {
     /** @use HasFactory<BookingFactory> */
     use HasFactory, SoftDeletes;
+
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_CONFIRMED = 'confirmed';
+
+    public const STATUS_COMPLETED = 'completed';
+
+    public const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
         'booking_code',
@@ -160,5 +192,60 @@ class Booking extends Model
     {
         return $this->status === 'completed'
             && ! $this->review()->exists();
+    }
+
+    /**
+     * Whether the booking still counts as an upcoming stay.
+     */
+    public function isUpcoming(): bool
+    {
+        return in_array($this->status, [self::STATUS_PENDING, self::STATUS_CONFIRMED], true)
+            && $this->check_out_date->gte(now()->startOfDay());
+    }
+
+    /**
+     * Whether the guest is allowed to cancel this booking.
+     */
+    public function canBeCancelled(): bool
+    {
+        if (! in_array($this->status, [self::STATUS_PENDING, self::STATUS_CONFIRMED], true)) {
+            return false;
+        }
+
+        if ($this->check_in_date->lt(now()->startOfDay())) {
+            return false;
+        }
+
+        return ! $this->hasPaidPayment();
+    }
+
+    /**
+     * Human readable explanation of why cancellation is blocked.
+     */
+    public function cancellationBlockedReason(): ?string
+    {
+        if ($this->canBeCancelled()) {
+            return null;
+        }
+
+        return match (true) {
+            $this->status === self::STATUS_CANCELLED => 'This booking has already been cancelled.',
+            $this->status === self::STATUS_COMPLETED => 'Completed stays cannot be cancelled.',
+            $this->check_in_date->lt(now()->startOfDay()) => 'Stays that have already started or ended cannot be cancelled.',
+            $this->hasPaidPayment() => 'This booking has already been paid. Refund rules are not available yet, so please contact our concierge.',
+            default => 'This booking can no longer be cancelled.',
+        };
+    }
+
+    /**
+     * Whether a settled payment exists for this booking.
+     */
+    public function hasPaidPayment(): bool
+    {
+        if ($this->relationLoaded('payment')) {
+            return $this->payment?->isPaid() ?? false;
+        }
+
+        return $this->payment()->where('status', 'paid')->exists();
     }
 }

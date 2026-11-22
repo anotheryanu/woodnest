@@ -55,11 +55,18 @@
                 </p>
             </div>
 
-            <button type="button"
-                    wire:click="resetBookingForm"
-                    class="w-full py-3 px-4 rounded-xl text-xs font-semibold text-forest-900 bg-beige-100 hover:bg-beige-200 transition-colors cursor-pointer">
-                Book Another Date
-            </button>
+            <div class="flex flex-col gap-2">
+                <a href="{{ route('bookings.index') }}"
+                   class="w-full py-3 px-4 rounded-xl text-xs font-bold text-wood-950 bg-gradient-to-r from-wood-300 via-wood-200 to-wood-400 hover:from-wood-200 hover:to-wood-300 transition-all text-center">
+                    View My Bookings
+                </a>
+
+                <button type="button"
+                        wire:click="resetBookingForm"
+                        class="w-full py-3 px-4 rounded-xl text-xs font-semibold text-forest-900 bg-beige-100 hover:bg-beige-200 transition-colors cursor-pointer">
+                    Book Another Date
+                </button>
+            </div>
         </div>
     @else
         {{-- Header Price Inside Widget --}}
