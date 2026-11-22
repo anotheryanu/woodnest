@@ -2,7 +2,15 @@
     {{-- Navbar --}}
     <x-landing.navbar />
 
-    <main class="pt-24 pb-20 bg-beige-50" x-data="{ activeImage: '{{ $cabin->featured_image }}' }">
+    @php
+        $primaryImage = $cabin->featured_image ?: $cabin->images->first()?->image_url;
+        $galleryImages = $cabin->images->pluck('image_url')->filter()->values();
+        if ($primaryImage && ! $galleryImages->contains($primaryImage)) {
+            $galleryImages->prepend($primaryImage);
+        }
+    @endphp
+
+    <main class="pt-24 pb-20 bg-beige-50" x-data="{ activeImage: @js($primaryImage ?? '') }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
             {{-- Breadcrumb Navigation --}}
@@ -27,8 +35,12 @@
                             <svg class="w-3.5 h-3.5 text-amber-500 fill-current" viewBox="0 0 20 20">
                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                             </svg>
-                            <span>{{ number_format($cabin->rating_cache > 0 ? $cabin->rating_cache : 5.0, 2) }}</span>
-                            <span class="text-zinc-500 font-normal">({{ $cabin->reviews_count }} verified {{ Str::plural('review', $cabin->reviews_count) }})</span>
+                            @if ($cabin->reviews_count > 0)
+                                <span>{{ number_format((float) $cabin->rating_cache, 2) }}</span>
+                                <span class="text-zinc-500 font-normal">({{ $cabin->reviews_count }} verified {{ Str::plural('review', $cabin->reviews_count) }})</span>
+                            @else
+                                <span>New Sanctuary</span>
+                            @endif
                         </span>
                     </div>
 
@@ -53,34 +65,66 @@
             </div>
 
             {{-- Photo Gallery Grid --}}
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 rounded-3xl overflow-hidden mb-12 shadow-md">
-                <!-- Main Featured Photo (2 cols on md) -->
-                <div class="md:col-span-2 relative h-72 sm:h-96 md:h-[480px] bg-forest-950 overflow-hidden">
-                    <img :src="activeImage"
-                         src="{{ $cabin->featured_image }}"
-                         alt="{{ $cabin->name }}"
-                         class="w-full h-full object-cover transition-all duration-500" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
+            <div class="mb-12 space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 rounded-3xl overflow-hidden shadow-md">
+                    <!-- Main Featured Photo (2 cols on md) -->
+                    <div class="md:col-span-2 relative h-72 sm:h-96 md:h-[480px] bg-forest-950 overflow-hidden">
+                        @if ($primaryImage)
+                            <img :src="activeImage"
+                                 src="{{ $primaryImage }}"
+                                 alt="{{ $cabin->name }}"
+                                 class="w-full h-full object-cover transition-all duration-500" />
+                        @else
+                            <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-forest-900 to-forest-950 text-wood-300/70">
+                                <svg class="w-16 h-16 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                </svg>
+                                <span class="text-xs uppercase tracking-widest font-medium">WoodNest Sanctuary</span>
+                            </div>
+                        @endif
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
+                    </div>
+
+                    <!-- Side Gallery Thumbnails (1 col on md) -->
+                    <div class="flex md:flex-col gap-3 sm:gap-4 h-auto md:h-[480px]">
+                        @forelse ($cabin->images->take(2) as $image)
+                            <button type="button"
+                                    @click="activeImage = @js($image->image_url)"
+                                    :class="activeImage === @js($image->image_url) ? 'ring-2 ring-wood-400 ring-inset' : ''"
+                                    class="flex-1 relative h-36 sm:h-44 md:h-full overflow-hidden bg-forest-950 cursor-pointer group text-left">
+                                <img src="{{ $image->image_url }}"
+                                     alt="{{ $image->caption ?: $cabin->name }}"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                                <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+                            </button>
+                        @empty
+                            <div class="flex-1 relative h-44 md:h-full overflow-hidden bg-forest-950 flex items-center justify-center text-wood-300/60">
+                                @if ($primaryImage)
+                                    <img src="{{ $primaryImage }}"
+                                         alt="{{ $cabin->name }}"
+                                         class="w-full h-full object-cover" />
+                                @else
+                                    <span class="text-xs uppercase tracking-widest">Gallery</span>
+                                @endif
+                            </div>
+                        @endforelse
+                    </div>
                 </div>
 
-                <!-- Side Gallery Thumbnails (1 col on md) -->
-                <div class="flex md:flex-col gap-3 sm:gap-4 h-auto md:h-[480px]">
-                    @forelse ($cabin->images->take(2) as $image)
-                        <div @click="activeImage = '{{ $image->image_url }}'"
-                             class="flex-1 relative h-36 sm:h-44 md:h-full overflow-hidden bg-forest-950 cursor-pointer group">
-                            <img src="{{ $image->image_url }}"
-                                 alt="{{ $image->caption ?: $cabin->name }}"
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                            <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
-                        </div>
-                    @empty
-                        <div class="flex-1 relative h-44 md:h-full overflow-hidden bg-forest-950">
-                            <img src="{{ $cabin->featured_image }}"
-                                 alt="{{ $cabin->name }}"
-                                 class="w-full h-full object-cover" />
-                        </div>
-                    @endforelse
-                </div>
+                @if ($galleryImages->count() > 2)
+                    <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+                        @foreach ($galleryImages as $idx => $imgUrl)
+                            <button type="button"
+                                    @click="activeImage = @js($imgUrl)"
+                                    :class="activeImage === @js($imgUrl) ? 'ring-2 ring-forest-800 opacity-100' : 'opacity-70 hover:opacity-100'"
+                                    class="relative w-20 h-14 rounded-xl overflow-hidden bg-forest-950 flex-shrink-0 cursor-pointer transition-all">
+                                <img src="{{ $imgUrl }}"
+                                     alt="{{ $cabin->name }} photo {{ $idx + 1 }}"
+                                     class="w-full h-full object-cover" />
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             {{-- 2-Column Content Layout --}}
@@ -227,28 +271,32 @@
                             <div>
                                 <h3 class="text-2xl font-bold text-charcoal-900 font-sans flex items-center gap-2">
                                     <span>Verified Guest Reviews</span>
-                                    <span class="text-amber-500">★</span>
-                                    <span>{{ number_format($cabin->rating_cache > 0 ? $cabin->rating_cache : 5.0, 2) }}</span>
+                                    @if ($cabin->reviews_count > 0)
+                                        <span class="text-amber-500">★</span>
+                                        <span>{{ number_format((float) $cabin->rating_cache, 2) }}</span>
+                                    @endif
                                 </h3>
                                 <p class="text-xs text-zinc-500 mt-1">Authentic experiences from completed bookings</p>
                             </div>
                         </div>
 
-                        <!-- Rating Sub-Categories -->
-                        <div class="grid grid-cols-3 gap-4 my-6 py-4 bg-beige-50 rounded-2xl p-4 text-center">
-                            <div>
-                                <span class="block text-xl font-bold text-forest-900">5.0</span>
-                                <span class="text-xs text-zinc-500">Cleanliness</span>
+                        @if ($cabin->reviews->count() > 0 && ($cleanlinessAvg || $comfortAvg || $locationAvg))
+                            <!-- Rating Sub-Categories -->
+                            <div class="grid grid-cols-3 gap-4 my-6 py-4 bg-beige-50 rounded-2xl p-4 text-center">
+                                <div>
+                                    <span class="block text-xl font-bold text-forest-900">{{ $cleanlinessAvg ? number_format((float) $cleanlinessAvg, 1) : '–' }}</span>
+                                    <span class="text-xs text-zinc-500">Cleanliness</span>
+                                </div>
+                                <div class="border-x border-zinc-200">
+                                    <span class="block text-xl font-bold text-forest-900">{{ $comfortAvg ? number_format((float) $comfortAvg, 1) : '–' }}</span>
+                                    <span class="text-xs text-zinc-500">Comfort</span>
+                                </div>
+                                <div>
+                                    <span class="block text-xl font-bold text-forest-900">{{ $locationAvg ? number_format((float) $locationAvg, 1) : '–' }}</span>
+                                    <span class="text-xs text-zinc-500">Location</span>
+                                </div>
                             </div>
-                            <div class="border-x border-zinc-200">
-                                <span class="block text-xl font-bold text-forest-900">5.0</span>
-                                <span class="text-xs text-zinc-500">Comfort</span>
-                            </div>
-                            <div>
-                                <span class="block text-xl font-bold text-forest-900">4.9</span>
-                                <span class="text-xs text-zinc-500">Location</span>
-                            </div>
-                        </div>
+                        @endif
 
                         <!-- Reviews List -->
                         <div class="space-y-6">
@@ -287,100 +335,7 @@
 
                 {{-- Right Sticky Booking Widget Column (4 cols) --}}
                 <div class="lg:col-span-4 sticky top-28">
-                    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-wood-200/80 shadow-xl shadow-forest-950/5">
-                        
-                        <!-- Header Price Inside Widget -->
-                        <div class="flex items-baseline justify-between pb-6 border-b border-zinc-100">
-                            <div>
-                                <span class="text-3xl font-extrabold text-charcoal-900 font-sans">${{ number_format($cabin->price_per_night, 0) }}</span>
-                                <span class="text-sm text-zinc-500">/ night</span>
-                            </div>
-                            <span class="inline-flex items-center gap-1 text-xs font-bold text-charcoal-900">
-                                <span class="text-amber-500">★</span>
-                                <span>{{ number_format($cabin->rating_cache > 0 ? $cabin->rating_cache : 5.0, 2) }}</span>
-                            </span>
-                        </div>
-
-                        <!-- Date & Guest Selector Box -->
-                        <div class="my-6 rounded-2xl border border-zinc-200 overflow-hidden divide-y divide-zinc-200 bg-beige-50/60">
-                            <div class="grid grid-cols-2 divide-x divide-zinc-200">
-                                <div class="p-3">
-                                    <label class="block text-[10px] font-bold text-wood-700 uppercase tracking-wider mb-1">Check-in</label>
-                                    <input type="date"
-                                           value="{{ date('Y-m-d', strtotime('+3 days')) }}"
-                                           min="{{ date('Y-m-d') }}"
-                                           class="w-full bg-transparent border-0 p-0 text-xs font-semibold text-charcoal-900 focus:ring-0 cursor-pointer" />
-                                </div>
-                                <div class="p-3">
-                                    <label class="block text-[10px] font-bold text-wood-700 uppercase tracking-wider mb-1">Check-out</label>
-                                    <input type="date"
-                                           value="{{ date('Y-m-d', strtotime('+6 days')) }}"
-                                           min="{{ date('Y-m-d', strtotime('+1 day')) }}"
-                                           class="w-full bg-transparent border-0 p-0 text-xs font-semibold text-charcoal-900 focus:ring-0 cursor-pointer" />
-                                </div>
-                            </div>
-                            <div class="p-3">
-                                <label class="block text-[10px] font-bold text-wood-700 uppercase tracking-wider mb-1">Guests</label>
-                                <select class="w-full bg-transparent border-0 p-0 text-xs font-semibold text-charcoal-900 focus:ring-0 cursor-pointer">
-                                    @for ($g = 1; $g <= $cabin->max_guests; $g++)
-                                        <option value="{{ $g }}" {{ $g == 2 ? 'selected' : '' }}>
-                                            {{ $g }} {{ Str::plural('Guest', $g) }} (Max {{ $cabin->max_guests }})
-                                        </option>
-                                    @endfor
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Cost Summary Table -->
-                        @php
-                            $sampleNights = 3;
-                            $nightlyTotal = $cabin->price_per_night * $sampleNights;
-                            $cleaningFee = $cabin->cleaning_fee;
-                            $serviceFee = 45.00;
-                            $grandTotal = $nightlyTotal + $cleaningFee + $serviceFee;
-                        @endphp
-                        <div class="space-y-3 text-xs text-zinc-600 mb-6">
-                            <div class="flex justify-between">
-                                <span class="underline decoration-dotted">${{ number_format($cabin->price_per_night, 0) }} x {{ $sampleNights }} nights</span>
-                                <span class="font-semibold text-charcoal-900">${{ number_format($nightlyTotal, 2) }}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="underline decoration-dotted">Cleaning fee</span>
-                                <span class="font-semibold text-charcoal-900">${{ number_format($cleaningFee, 2) }}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="underline decoration-dotted">WoodNest concierge fee</span>
-                                <span class="font-semibold text-charcoal-900">${{ number_format($serviceFee, 2) }}</span>
-                            </div>
-                            <div class="pt-3 border-t border-zinc-200 flex justify-between text-sm font-bold text-forest-900">
-                                <span>Estimated Total</span>
-                                <span>${{ number_format($grandTotal, 2) }}</span>
-                            </div>
-                        </div>
-
-                        <!-- Primary CTA Button -->
-                        <button type="button"
-                                onclick="alert('Ready for Tahap 5: Sistem Booking! Data cabin ' + '{{ addslashes($cabin->name) }}' + ' siap diproses.');"
-                                class="w-full py-4 px-6 rounded-2xl font-bold text-wood-950 bg-gradient-to-r from-wood-300 via-wood-200 to-wood-400 hover:from-wood-200 hover:to-wood-300 active:scale-[0.99] transition-all shadow-lg shadow-wood-900/15 cursor-pointer text-center block">
-                            Reserve Sanctuary
-                        </button>
-
-                        <p class="text-center text-[11px] text-zinc-400 mt-3 font-light">
-                            You won't be charged until booking confirmation.
-                        </p>
-
-                        <!-- Reassurance Badges -->
-                        <div class="mt-6 pt-5 border-t border-zinc-100 space-y-2 text-xs text-zinc-500">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-forest-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                <span>Free cancellation up to 48 hours</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-forest-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                <span>Instant contactless check-in</span>
-                            </div>
-                        </div>
-                    </div>
+                    <livewire:cabin-booking-form :cabin="$cabin" />
                 </div>
             </div>
 

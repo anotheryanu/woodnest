@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,7 @@ use Illuminate\Support\Str;
 
 class Payment extends Model
 {
+    /** @use HasFactory<PaymentFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -41,7 +43,7 @@ class Payment extends Model
     {
         static::creating(function (Payment $payment) {
             if (empty($payment->payment_reference)) {
-                $payment->payment_reference = 'PAY-' . date('Ym') . '-' . strtoupper(Str::random(6));
+                $payment->payment_reference = 'PAY-'.date('Ym').'-'.strtoupper(Str::random(6));
             }
         });
     }

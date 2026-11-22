@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\CabinFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Cabin extends Model
 {
+    /** @use HasFactory<CabinFactory> */
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -97,7 +99,8 @@ class Cabin extends Model
     /**
      * Scope query to only include active cabins.
      *
-     * @param Builder<Cabin> $query
+     * @param  Builder<Cabin>  $query
+     * @return Builder<Cabin>
      */
     public function scopeActive(Builder $query): Builder
     {
@@ -107,7 +110,8 @@ class Cabin extends Model
     /**
      * Scope query to featured cabins on the landing page.
      *
-     * @param Builder<Cabin> $query
+     * @param  Builder<Cabin>  $query
+     * @return Builder<Cabin>
      */
     public function scopeFeatured(Builder $query): Builder
     {
@@ -119,16 +123,17 @@ class Cabin extends Model
      * Uses the industry standard non-overlapping formula:
      * Exclude cabins that have active bookings where check_in < $checkOut AND check_out > $checkIn.
      *
-     * @param Builder<Cabin> $query
-     * @param string $checkIn  Date in YYYY-MM-DD
-     * @param string $checkOut Date in YYYY-MM-DD
+     * @param  Builder<Cabin>  $query
+     * @param  string  $checkIn  Date in YYYY-MM-DD
+     * @param  string  $checkOut  Date in YYYY-MM-DD
+     * @return Builder<Cabin>
      */
     public function scopeAvailableForDates(Builder $query, string $checkIn, string $checkOut): Builder
     {
         return $query->whereDoesntHave('bookings', function (Builder $bQuery) use ($checkIn, $checkOut) {
             $bQuery->whereIn('status', ['pending', 'confirmed'])
-                   ->where('check_in_date', '<', $checkOut)
-                   ->where('check_out_date', '>', $checkIn);
+                ->where('check_in_date', '<', $checkOut)
+                ->where('check_out_date', '>', $checkIn);
         });
     }
 

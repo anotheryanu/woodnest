@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Support\Str;
 
 class Booking extends Model
 {
+    /** @use HasFactory<BookingFactory> */
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -70,7 +72,7 @@ class Booking extends Model
     public static function generateUniqueCode(): string
     {
         do {
-            $code = 'WN-' . date('Ym') . '-' . strtoupper(Str::random(5));
+            $code = 'WN-'.date('Ym').'-'.strtoupper(Str::random(5));
         } while (self::where('booking_code', $code)->exists());
 
         return $code;
@@ -119,7 +121,8 @@ class Booking extends Model
     /**
      * Scope query to active bookings (pending or confirmed).
      *
-     * @param Builder<Booking> $query
+     * @param  Builder<Booking>  $query
+     * @return Builder<Booking>
      */
     public function scopeActive(Builder $query): Builder
     {
@@ -129,17 +132,17 @@ class Booking extends Model
     /**
      * Scope query to find any active bookings overlapping with a requested date range.
      *
-     * @param Builder<Booking> $query
-     * @param int $cabinId
-     * @param string $checkIn  Date in YYYY-MM-DD
-     * @param string $checkOut Date in YYYY-MM-DD
+     * @param  Builder<Booking>  $query
+     * @param  string  $checkIn  Date in YYYY-MM-DD
+     * @param  string  $checkOut  Date in YYYY-MM-DD
+     * @return Builder<Booking>
      */
     public function scopeOverlapping(Builder $query, int $cabinId, string $checkIn, string $checkOut): Builder
     {
         return $query->where('cabin_id', $cabinId)
-                     ->whereIn('status', ['pending', 'confirmed'])
-                     ->where('check_in_date', '<', $checkOut)
-                     ->where('check_out_date', '>', $checkIn);
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->where('check_in_date', '<', $checkOut)
+            ->where('check_out_date', '>', $checkIn);
     }
 
     /**

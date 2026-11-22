@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class CabinSeeder extends Seeder
@@ -217,7 +218,7 @@ class CabinSeeder extends Seeder
                         'image_url' => $imageUrl,
                     ],
                     [
-                        'caption' => $cabin->name . ' View ' . ($index + 1),
+                        'caption' => $cabin->name.' View '.($index + 1),
                         'sort_order' => $index,
                         'is_cover' => $index === 0,
                     ]
@@ -228,9 +229,10 @@ class CabinSeeder extends Seeder
             $amenityIds = Amenity::whereIn('name', $data['amenities'])->pluck('id');
             $cabin->amenities()->sync($amenityIds);
 
-            // Create a sample completed booking with review for each cabin
-            $checkIn = now()->subDays(15);
-            $checkOut = now()->subDays(12);
+            // Create a sample completed booking with review for each cabin.
+            // Fixed dates keep the seeder idempotent across re-runs.
+            $checkIn = Carbon::parse('2026-09-10');
+            $checkOut = Carbon::parse('2026-09-13');
 
             $booking = Booking::firstOrCreate(
                 [
@@ -255,7 +257,7 @@ class CabinSeeder extends Seeder
             Payment::firstOrCreate(
                 ['booking_id' => $booking->id],
                 [
-                    'payment_reference' => 'PAY-' . date('Ym') . '-' . strtoupper(Str::random(6)),
+                    'payment_reference' => 'PAY-'.date('Ym').'-'.strtoupper(Str::random(6)),
                     'payment_method' => 'credit_card',
                     'amount' => $booking->total_amount,
                     'status' => 'paid',

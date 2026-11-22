@@ -26,14 +26,21 @@ class CabinController extends Controller
         // Similar cabins recommendation
         $similarCabins = Cabin::active()
             ->where('id', '!=', $cabin->id)
-            ->with('amenities')
+            ->with(['amenities', 'images'])
             ->inRandomOrder()
             ->take(3)
             ->get();
 
+        $cleanlinessAvg = $cabin->reviews->avg('cleanliness_rating');
+        $comfortAvg = $cabin->reviews->avg('comfort_rating');
+        $locationAvg = $cabin->reviews->avg('location_rating');
+
         return view('cabins.show', [
             'cabin' => $cabin,
             'similarCabins' => $similarCabins,
+            'cleanlinessAvg' => $cleanlinessAvg,
+            'comfortAvg' => $comfortAvg,
+            'locationAvg' => $locationAvg,
         ]);
     }
 }

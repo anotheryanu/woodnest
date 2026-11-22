@@ -2,9 +2,9 @@
 use App\Models\Cabin;
 
 try {
-    $featuredCabins = Cabin::active()->featured()->with('amenities')->take(3)->get();
+    $featuredCabins = Cabin::active()->featured()->with(['amenities', 'images'])->take(3)->get();
     if ($featuredCabins->isEmpty()) {
-        $featuredCabins = Cabin::active()->with('amenities')->take(3)->get();
+        $featuredCabins = Cabin::active()->with(['amenities', 'images'])->take(3)->get();
     }
 } catch (\Throwable $e) {
     $featuredCabins = collect();
@@ -41,13 +41,25 @@ try {
         <!-- Cabin Cards Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
             @forelse ($featuredCabins as $cabin)
+                @php
+                    $coverImage = $cabin->featured_image ?: $cabin->images->first()?->image_url;
+                @endphp
                 <article class="bg-white rounded-2xl overflow-hidden border border-wood-100 shadow-md hover:shadow-2xl hover:border-wood-300 transition-all duration-300 flex flex-col group transform hover:-translate-y-1">
                     <!-- Cabin Image Container -->
                     <div class="relative h-64 sm:h-72 w-full overflow-hidden bg-forest-950">
-                        <img src="{{ $cabin->featured_image }}"
-                             alt="{{ $cabin->name }}"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                             loading="lazy" />
+                        @if ($coverImage)
+                            <img src="{{ $coverImage }}"
+                                 alt="{{ $cabin->name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                                 loading="lazy" />
+                        @else
+                            <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-forest-900 to-forest-950 text-wood-300/70">
+                                <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                </svg>
+                                <span class="text-xs uppercase tracking-widest font-medium">WoodNest Sanctuary</span>
+                            </div>
+                        @endif
                         
                         <!-- Gradient Overlay -->
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80"></div>
@@ -63,8 +75,12 @@ try {
                                 <svg class="w-3.5 h-3.5 text-amber-500 fill-current" viewBox="0 0 20 20">
                                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                 </svg>
-                                <span>{{ number_format($cabin->average_rating, 2) }}</span>
-                                <span class="text-zinc-500 font-normal">({{ $cabin->total_reviews }})</span>
+                                @if ($cabin->reviews_count > 0)
+                                    <span>{{ number_format((float) $cabin->rating_cache, 2) }}</span>
+                                    <span class="text-zinc-500 font-normal">({{ $cabin->reviews_count }})</span>
+                                @else
+                                    <span>New</span>
+                                @endif
                             </span>
                         </div>
 
@@ -137,12 +153,9 @@ try {
                 </article>
             @empty
                 <div class="col-span-full text-center py-12 text-zinc-500">
-                    Belum ada cabin yang ditampilkan saat ini.
+                    No cabins are available right now. Please check back soon.
                 </div>
             @endforelse
-        </div>
-    </div>
-</section>
         </div>
     </div>
 </section>

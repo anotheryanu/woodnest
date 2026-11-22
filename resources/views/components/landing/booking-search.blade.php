@@ -1,6 +1,7 @@
 <section class="relative z-20 -mt-16 sm:-mt-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl shadow-forest-950/20 border border-wood-200/60 p-4 sm:p-6 lg:p-7">
-        <form onsubmit="event.preventDefault(); document.getElementById('cabins').scrollIntoView({ behavior: 'smooth' });"
+        <form action="{{ route('cabins.index') }}"
+              method="GET"
               class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
 
             <!-- Check-In Input -->
@@ -14,7 +15,7 @@
                     </svg>
                     <input type="date"
                            id="check-in-date"
-                           name="check_in"
+                           name="checkIn"
                            value="{{ date('Y-m-d', strtotime('+3 days')) }}"
                            min="{{ date('Y-m-d') }}"
                            class="w-full bg-transparent border-0 p-0 text-sm font-medium text-charcoal-900 focus:ring-0 focus:outline-none cursor-pointer" />
@@ -32,7 +33,7 @@
                     </svg>
                     <input type="date"
                            id="check-out-date"
-                           name="check_out"
+                           name="checkOut"
                            value="{{ date('Y-m-d', strtotime('+6 days')) }}"
                            min="{{ date('Y-m-d', strtotime('+1 day')) }}"
                            class="w-full bg-transparent border-0 p-0 text-sm font-medium text-charcoal-900 focus:ring-0 focus:outline-none cursor-pointer" />

@@ -29,8 +29,8 @@
     <section class="sticky top-20 z-40 bg-white/95 backdrop-blur-md border-b border-wood-100 shadow-sm py-4">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-                <!-- Search Box (4 cols on lg) -->
-                <div class="lg:col-span-4 relative">
+                <!-- Search Box (3 cols on lg) -->
+                <div class="lg:col-span-3 relative">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -38,13 +38,15 @@
                     </div>
                     <input type="text"
                            wire:model.live.debounce.300ms="search"
-                           placeholder="Search by cabin name or location..."
+                           placeholder="Search cabin, location, keyword..."
+                           aria-label="Search cabins"
                            class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-zinc-200 bg-beige-50/70 focus:bg-white text-sm text-charcoal-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-forest-800 focus:border-transparent transition-all shadow-inner" />
-                    
+
                     @if ($search)
                         <button type="button"
                                 wire:click="$set('search', '')"
-                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600">
+                                aria-label="Clear search"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 cursor-pointer">
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
                             </svg>
@@ -52,9 +54,22 @@
                     @endif
                 </div>
 
+                <!-- Location Filter (2 cols on lg) -->
+                <div class="lg:col-span-2">
+                    <select wire:model.live="location"
+                            aria-label="Filter by location"
+                            class="w-full py-2.5 px-3 rounded-xl border border-zinc-200 bg-beige-50/70 focus:bg-white text-sm text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-forest-800 transition-all cursor-pointer">
+                        <option value="">All Locations</option>
+                        @foreach ($locations as $loc)
+                            <option value="{{ $loc }}">{{ $loc }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <!-- Guests Filter (2 cols on lg) -->
                 <div class="lg:col-span-2">
                     <select wire:model.live="guests"
+                            aria-label="Filter by guests"
                             class="w-full py-2.5 px-3 rounded-xl border border-zinc-200 bg-beige-50/70 focus:bg-white text-sm text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-forest-800 transition-all cursor-pointer">
                         <option value="">Any Guests</option>
                         <option value="1">1+ Guest</option>
@@ -65,15 +80,16 @@
                     </select>
                 </div>
 
-                <!-- Price Min/Max (3 cols on lg) -->
-                <div class="lg:col-span-3 flex items-center gap-2">
+                <!-- Price Min/Max (2 cols on lg) -->
+                <div class="lg:col-span-2 flex items-center gap-1.5">
                     <div class="relative flex-1">
                         <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-xs text-zinc-400">$</span>
                         <input type="number"
                                wire:model.live.debounce.400ms="minPrice"
                                placeholder="Min"
+                               aria-label="Minimum price per night"
                                min="0"
-                               step="50"
+                               step="25"
                                class="w-full pl-6 pr-2 py-2.5 rounded-xl border border-zinc-200 bg-beige-50/70 focus:bg-white text-sm text-charcoal-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-forest-800" />
                     </div>
                     <span class="text-zinc-400 text-xs font-bold">-</span>
@@ -82,27 +98,43 @@
                         <input type="number"
                                wire:model.live.debounce.400ms="maxPrice"
                                placeholder="Max"
+                               aria-label="Maximum price per night"
                                min="0"
-                               step="50"
+                               step="25"
                                class="w-full pl-6 pr-2 py-2.5 rounded-xl border border-zinc-200 bg-beige-50/70 focus:bg-white text-sm text-charcoal-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-forest-800" />
                     </div>
                 </div>
 
-                <!-- Sorting (3 cols on lg) -->
+                <!-- Rating & Sorting (3 cols on lg) -->
                 <div class="lg:col-span-3 flex items-center gap-2">
+                    @if ($hasRatings)
+                        <select wire:model.live="minRating"
+                                aria-label="Filter by minimum rating"
+                                class="w-1/2 py-2.5 px-2.5 rounded-xl border border-zinc-200 bg-beige-50/70 focus:bg-white text-sm text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-forest-800 transition-all cursor-pointer">
+                            <option value="">Any Rating</option>
+                            <option value="4.0">4.0+ ★</option>
+                            <option value="4.5">4.5+ ★</option>
+                            <option value="4.8">4.8+ ★</option>
+                        </select>
+                    @endif
+
                     <select wire:model.live="sort"
-                            class="w-full py-2.5 px-3 rounded-xl border border-zinc-200 bg-beige-50/70 focus:bg-white text-sm text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-forest-800 transition-all cursor-pointer">
+                            aria-label="Sort cabins"
+                            class="{{ $hasRatings ? 'w-1/2' : 'w-full' }} py-2.5 px-3 rounded-xl border border-zinc-200 bg-beige-50/70 focus:bg-white text-sm text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-forest-800 transition-all cursor-pointer">
                         <option value="recommended">Recommended</option>
                         <option value="price_asc">Price: Low to High</option>
                         <option value="price_desc">Price: High to Low</option>
-                        <option value="rating_desc">Highest Guest Rating</option>
-                        <option value="newest">Recently Added</option>
+                        @if ($hasRatings)
+                            <option value="rating_desc">Highest Rating</option>
+                        @endif
+                        <option value="newest">Newest</option>
                     </select>
 
-                    @if ($search || $guests || $minPrice || $maxPrice || $amenity || $sort !== 'recommended')
+                    @if ($hasActiveFilters)
                         <button type="button"
                                 wire:click="clearFilters"
                                 title="Reset all filters"
+                                aria-label="Reset all filters"
                                 class="p-2.5 rounded-xl border border-wood-200 bg-wood-50 text-wood-700 hover:bg-wood-100 hover:text-wood-900 transition-colors flex-shrink-0 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -112,47 +144,64 @@
                 </div>
             </div>
 
-            <!-- Active Filter Summary & Amenity Quick Filter Pills -->
+            {{-- Active Date Filter Banner (when dates are selected) --}}
+            @if ($checkIn || $checkOut)
+                <div class="mt-3 pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-medium text-forest-800">Availability Dates:</span>
+                        <input type="date"
+                               wire:model.live="checkIn"
+                               min="{{ date('Y-m-d') }}"
+                               aria-label="Check-in date"
+                               class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-beige-50 text-xs text-charcoal-900" />
+                        <span class="text-zinc-400">to</span>
+                        <input type="date"
+                               wire:model.live="checkOut"
+                               min="{{ $checkIn ?: date('Y-m-d', strtotime('+1 day')) }}"
+                               aria-label="Check-out date"
+                               class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-beige-50 text-xs text-charcoal-900" />
+                        <button type="button"
+                                wire:click="clearDates"
+                                class="text-wood-700 hover:text-wood-900 underline cursor-pointer">
+                            Clear dates
+                        </button>
+                    </div>
+                    @if ($dateFilterError)
+                        <span class="text-red-600 font-medium">{{ $dateFilterError }}</span>
+                    @endif
+                </div>
+            @endif
+
+            <!-- Active Filter Summary & Dynamic Amenity Pills -->
             <div class="mt-3 pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <!-- Amenity Pills -->
-                <div class="flex flex-wrap items-center gap-1.5 overflow-x-auto py-0.5">
-                    <span class="text-zinc-500 font-medium mr-1">Feature:</span>
+                <!-- Dynamic Amenity Pills from Database -->
+                <div class="flex flex-wrap items-center gap-1.5 py-0.5">
+                    <span class="text-zinc-500 font-medium mr-1">Amenities:</span>
                     <button type="button"
-                            wire:click="$set('amenity', null)"
-                            class="px-2.5 py-1 rounded-full transition-colors {{ is_null($amenity) ? 'bg-forest-900 text-white font-semibold' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200' }}">
+                            wire:click="clearAmenities"
+                            class="px-2.5 py-1 rounded-full transition-colors cursor-pointer {{ count($selectedAmenities) === 0 ? 'bg-forest-900 text-white font-semibold' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200' }}">
                         All
                     </button>
-                    <button type="button"
-                            wire:click="$set('amenity', 'private-hot-tub')"
-                            class="px-2.5 py-1 rounded-full transition-colors {{ $amenity === 'private-hot-tub' ? 'bg-forest-900 text-white font-semibold' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200' }}">
-                        Hot Tub
-                    </button>
-                    <button type="button"
-                            wire:click="$set('amenity', 'nordic-sauna')"
-                            class="px-2.5 py-1 rounded-full transition-colors {{ $amenity === 'nordic-sauna' ? 'bg-forest-900 text-white font-semibold' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200' }}">
-                        Sauna
-                    </button>
-                    <button type="button"
-                            wire:click="$set('amenity', 'lakefront-deck')"
-                            class="px-2.5 py-1 rounded-full transition-colors {{ $amenity === 'lakefront-deck' ? 'bg-forest-900 text-white font-semibold' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200' }}">
-                        Lakefront
-                    </button>
-                    <button type="button"
-                            wire:click="$set('amenity', 'stone-fireplace')"
-                            class="px-2.5 py-1 rounded-full transition-colors {{ $amenity === 'stone-fireplace' ? 'bg-forest-900 text-white font-semibold' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200' }}">
-                        Fireplace
-                    </button>
+                    @foreach ($amenitiesList as $amenityItem)
+                        @php $isSelected = in_array($amenityItem->slug, $selectedAmenities, true); @endphp
+                        <button type="button"
+                                wire:key="amenity-filter-{{ $amenityItem->id }}"
+                                wire:click="toggleAmenity('{{ $amenityItem->slug }}')"
+                                class="px-2.5 py-1 rounded-full transition-colors cursor-pointer {{ $isSelected ? 'bg-forest-900 text-white font-semibold shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200' }}">
+                            {{ $amenityItem->name }}
+                        </button>
+                    @endforeach
                 </div>
 
-                <!-- Result Counter -->
-                <div class="text-zinc-500">
+                <!-- Result Counter & Loading Indicator -->
+                <div class="text-zinc-500 flex-shrink-0">
                     <span wire:loading.remove>Showing <strong class="text-charcoal-900 font-semibold">{{ $totalCount }}</strong> luxury {{ Str::plural('cabin', $totalCount) }}</span>
                     <span wire:loading class="text-forest-700 font-medium inline-flex items-center gap-1.5">
                         <svg class="animate-spin w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                         </svg>
-                        Filtering retreats...
+                        Updating results...
                     </span>
                 </div>
             </div>
@@ -161,19 +210,31 @@
 
     {{-- Cabins Catalog Grid Section --}}
     <main class="py-12 sm:py-16 bg-beige-50 min-h-[50vh]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" wire:loading.class="opacity-50 pointer-events-none transition-opacity duration-200">
             @if ($cabins->count() > 0)
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-9">
                     @foreach ($cabins as $cabin)
+                        @php
+                            $coverImage = $cabin->featured_image ?: $cabin->images->first()?->image_url;
+                        @endphp
                         <article wire:key="cabin-{{ $cabin->id }}"
                                  class="bg-white rounded-2xl overflow-hidden border border-wood-100 shadow-sm hover:shadow-xl hover:border-wood-300 transition-all duration-300 flex flex-col group transform hover:-translate-y-1">
-                            
+
                             <!-- Image Container -->
                             <a href="{{ route('cabins.show', $cabin->slug) }}" class="relative h-64 sm:h-72 w-full overflow-hidden bg-forest-950 block">
-                                <img src="{{ $cabin->featured_image }}"
-                                     alt="{{ $cabin->name }}"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                                     loading="lazy" />
+                                @if ($coverImage)
+                                    <img src="{{ $coverImage }}"
+                                         alt="{{ $cabin->name }}"
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                                         loading="lazy" />
+                                @else
+                                    <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-forest-900 to-forest-950 text-wood-300/70">
+                                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                        </svg>
+                                        <span class="text-xs uppercase tracking-widest font-medium">WoodNest Sanctuary</span>
+                                    </div>
+                                @endif
 
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80"></div>
 
@@ -192,8 +253,12 @@
                                         <svg class="w-3.5 h-3.5 text-amber-500 fill-current" viewBox="0 0 20 20">
                                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                         </svg>
-                                        <span>{{ number_format($cabin->rating_cache > 0 ? $cabin->rating_cache : 5.0, 2) }}</span>
-                                        <span class="text-zinc-500 font-normal">({{ $cabin->reviews_count }})</span>
+                                        @if ($cabin->reviews_count > 0)
+                                            <span>{{ number_format((float) $cabin->rating_cache, 2) }}</span>
+                                            <span class="text-zinc-500 font-normal">({{ $cabin->reviews_count }})</span>
+                                        @else
+                                            <span>New</span>
+                                        @endif
                                     </span>
                                 </div>
 
@@ -211,7 +276,7 @@
                                 <div>
                                     <!-- Location -->
                                     <div class="flex items-center gap-1.5 text-xs text-wood-700 font-medium mb-1.5">
-                                        <svg class="w-4 h-4 text-wood-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-4 h-4 text-wood-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                                         </svg>
@@ -243,11 +308,11 @@
                                             <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                                             </svg>
-                                            {{ $cabin->bedrooms }} bed
+                                            {{ $cabin->bedrooms }} {{ Str::plural('bedroom', $cabin->bedrooms) }}
                                         </span>
                                         <span>•</span>
                                         <span class="flex items-center gap-1">
-                                            {{ (float) $cabin->bathrooms }} bath
+                                            {{ (float) $cabin->bathrooms }} {{ Str::plural('bath', (float) $cabin->bathrooms) }}
                                         </span>
                                     </div>
 
@@ -299,7 +364,7 @@
 
                     <button type="button"
                             wire:click="clearFilters"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-forest-900 hover:bg-forest-800 transition-colors shadow">
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-forest-900 hover:bg-forest-800 transition-colors shadow cursor-pointer">
                         <svg class="w-4 h-4 text-wood-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
