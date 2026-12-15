@@ -275,8 +275,8 @@ class CabinPlatformTest extends TestCase
         $this->assertDatabaseCount('bookings', 1);
         $booking = Booking::first();
         $this->assertSame(3, $booking->total_nights);
-        // 340 * 3 + 75 + 45 = 1140.00
-        $this->assertEquals(1140.00, (float) $booking->total_amount);
+        // 340 × 3 + 75 + 45.000 (service fee from config/booking.php) = 46.095
+        $this->assertSame(46_095, $booking->total_amount);
         $this->assertSame('pending', $booking->status);
         $this->assertDatabaseCount('payments', 0);
 

@@ -87,7 +87,7 @@ try {
                         <!-- Price Overlay Bottom Left -->
                         <div class="absolute bottom-4 left-4 text-white">
                             <div class="flex items-baseline gap-1">
-                                <span class="text-2xl sm:text-3xl font-extrabold tracking-tight font-sans">${{ number_format($cabin->price_per_night, 0) }}</span>
+                                <span class="text-2xl sm:text-3xl font-extrabold tracking-tight font-sans">{{ \App\Support\Money::format($cabin->price_per_night) }}</span>
                                 <span class="text-xs sm:text-sm text-wood-200 font-medium">/ night</span>
                             </div>
                         </div>

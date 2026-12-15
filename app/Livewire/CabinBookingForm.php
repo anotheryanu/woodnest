@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Booking;
 use App\Models\Cabin;
+use App\Support\Money;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -130,9 +131,9 @@ class CabinBookingForm extends Component
             return;
         }
 
-        $nightlyPrice = (float) $this->cabin->price_per_night;
-        $cleaningFee = (float) $this->cabin->cleaning_fee;
-        $serviceFee = 45.00;
+        $nightlyPrice = Money::toInteger($this->cabin->price_per_night);
+        $cleaningFee = Money::toInteger($this->cabin->cleaning_fee);
+        $serviceFee = (int) config('booking.service_fee');
         $totalAmount = ($nightlyPrice * $nights) + $cleaningFee + $serviceFee;
 
         $booking = DB::transaction(function () use ($validated, $nights, $nightlyPrice, $cleaningFee, $serviceFee, $totalAmount) {
@@ -175,9 +176,9 @@ class CabinBookingForm extends Component
     public function render(): View
     {
         $nights = $this->nights;
-        $nightlyTotal = (float) $this->cabin->price_per_night * $nights;
-        $cleaningFee = (float) $this->cabin->cleaning_fee;
-        $serviceFee = $nights > 0 ? 45.00 : 0.00;
+        $nightlyTotal = Money::toInteger($this->cabin->price_per_night) * $nights;
+        $cleaningFee = Money::toInteger($this->cabin->cleaning_fee);
+        $serviceFee = $nights > 0 ? (int) config('booking.service_fee') : 0;
         $grandTotal = $nightlyTotal + $cleaningFee + $serviceFee;
 
         $createdBooking = $this->createdBookingId

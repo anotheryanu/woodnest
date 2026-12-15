@@ -87,6 +87,7 @@ class MyBookings extends Component
     private function bookingsQuery(): HasMany
     {
         return Auth::user()->bookings()
+            ->where('is_demo', false)
             ->with([
                 'cabin' => fn ($query) => $query->with(['images', 'amenities']),
                 'payment',
@@ -103,11 +104,13 @@ class MyBookings extends Component
         $user = Auth::user();
 
         $upcoming = $user->bookings()
+            ->where('is_demo', false)
             ->whereIn('status', [Booking::STATUS_PENDING, Booking::STATUS_CONFIRMED])
             ->where('check_out_date', '>=', now()->toDateString())
             ->count();
 
         $past = $user->bookings()
+            ->where('is_demo', false)
             ->where(function ($query) {
                 $query->where('status', Booking::STATUS_COMPLETED)
                     ->orWhere(function ($inner) {
@@ -118,6 +121,7 @@ class MyBookings extends Component
             ->count();
 
         $cancelled = $user->bookings()
+            ->where('is_demo', false)
             ->where('status', Booking::STATUS_CANCELLED)
             ->count();
 

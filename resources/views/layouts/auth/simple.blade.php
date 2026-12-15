@@ -1,21 +1,38 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white antialiased dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900">
-        <div class="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div class="flex w-full max-w-sm flex-col gap-2">
-                <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 font-medium" wire:navigate>
-                    <span class="flex h-9 w-9 mb-1 items-center justify-center rounded-md">
-                        <x-app-logo-icon class="size-9 fill-current text-black dark:text-white" />
-                    </span>
-                    <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
-                </a>
-                <div class="flex flex-col gap-6">
-                    {{ $slot }}
+    <body class="min-h-screen bg-beige-50 text-charcoal-900 antialiased">
+        <div class="flex min-h-svh flex-col">
+            <header class="bg-forest-950 text-white">
+                <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+                    <a href="{{ route('home') }}" class="flex items-center gap-2.5 font-semibold tracking-tight" wire:navigate>
+                        <span class="flex h-9 w-9 items-center justify-center rounded-lg border border-wood-400/30 bg-wood-300/15">
+                            <x-app-logo-icon class="h-5 w-5 fill-current text-wood-300" />
+                        </span>
+                        <span>{{ config('app.name', 'WoodNest') }}</span>
+                    </a>
+
+                    <a href="{{ route('cabins.index') }}" class="text-xs font-semibold text-wood-200 transition-colors hover:text-white">
+                        Explore cabins
+                    </a>
                 </div>
-            </div>
+            </header>
+
+            <main class="flex flex-1 items-center justify-center px-4 py-10 sm:py-14">
+                <div class="w-full max-w-md">
+                    <div class="rounded-3xl border border-wood-100 bg-white p-6 shadow-xl shadow-forest-950/5 sm:p-8">
+                        <div class="flex flex-col gap-6">
+                            {{ $slot }}
+                        </div>
+                    </div>
+
+                    <p class="mt-6 text-center text-[11px] text-zinc-500">
+                        WoodNest · Handpicked cabin escapes
+                    </p>
+                </div>
+            </main>
         </div>
 
         @persist('toast')

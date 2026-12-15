@@ -164,7 +164,7 @@
 
                                         <div class="sm:text-right flex-shrink-0">
                                             <p class="text-xl font-extrabold text-forest-900 font-sans">
-                                                ${{ number_format((float) $booking->total_amount, 2) }}
+                                                {{ \App\Support\Money::format($booking->total_amount) }}
                                             </p>
                                             <p class="text-[11px] text-zinc-500">
                                                 {{ $booking->total_nights }} {{ Str::plural('night', $booking->total_nights) }} · {{ $booking->guests_count }} {{ Str::plural('guest', $booking->guests_count) }}
@@ -207,6 +207,13 @@
                                         </p>
 
                                         <div class="flex items-center gap-2">
+                                            @if ($booking->hasOutstandingPayment())
+                                                <a href="{{ route('payments.show', ['booking' => $booking->booking_code]) }}"
+                                                   class="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold text-wood-950 bg-gradient-to-r from-wood-300 via-wood-200 to-wood-400 hover:from-wood-200 hover:to-wood-300 transition-all shadow">
+                                                    Complete Payment
+                                                </a>
+                                            @endif
+
                                             @if ($cabin)
                                                 <a href="{{ route('cabins.show', $cabin->slug) }}"
                                                    class="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold text-forest-900 bg-beige-100 hover:bg-beige-200 border border-beige-200 transition-colors">

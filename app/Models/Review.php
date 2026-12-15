@@ -3,10 +3,24 @@
 namespace App\Models;
 
 use Database\Factories\ReviewFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $booking_id
+ * @property int $cabin_id
+ * @property int $user_id
+ * @property int $rating
+ * @property int|null $cleanliness_rating
+ * @property int|null $comfort_rating
+ * @property int|null $location_rating
+ * @property string $comment
+ * @property bool $is_published
+ * @property bool $is_demo
+ */
 class Review extends Model
 {
     /** @use HasFactory<ReviewFactory> */
@@ -22,6 +36,7 @@ class Review extends Model
         'location_rating',
         'comment',
         'is_published',
+        'is_demo',
     ];
 
     /**
@@ -37,6 +52,7 @@ class Review extends Model
             'comfort_rating' => 'integer',
             'location_rating' => 'integer',
             'is_published' => 'boolean',
+            'is_demo' => 'boolean',
         ];
     }
 
@@ -52,6 +68,17 @@ class Review extends Model
         static::deleted(function (Review $review) {
             $review->cabin->updateRatingCache();
         });
+    }
+
+    /**
+     * Scope query to exclude archived demo reviews.
+     *
+     * @param  Builder<Review>  $query
+     * @return Builder<Review>
+     */
+    public function scopeExcludingDemo(Builder $query): Builder
+    {
+        return $query->where('is_demo', false);
     }
 
     /**

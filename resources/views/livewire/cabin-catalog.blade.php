@@ -83,7 +83,7 @@
                 <!-- Price Min/Max (2 cols on lg) -->
                 <div class="lg:col-span-2 flex items-center gap-1.5">
                     <div class="relative flex-1">
-                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-xs text-zinc-400">$</span>
+                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-[10px] font-semibold text-zinc-400">Rp</span>
                         <input type="number"
                                wire:model.live.debounce.400ms="minPrice"
                                placeholder="Min"
@@ -94,7 +94,7 @@
                     </div>
                     <span class="text-zinc-400 text-xs font-bold">-</span>
                     <div class="relative flex-1">
-                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-xs text-zinc-400">$</span>
+                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-[10px] font-semibold text-zinc-400">Rp</span>
                         <input type="number"
                                wire:model.live.debounce.400ms="maxPrice"
                                placeholder="Max"
@@ -265,7 +265,7 @@
                                 <!-- Price Overlay -->
                                 <div class="absolute bottom-4 left-4 text-white">
                                     <div class="flex items-baseline gap-1">
-                                        <span class="text-2xl sm:text-3xl font-extrabold tracking-tight font-sans">${{ number_format($cabin->price_per_night, 0) }}</span>
+                                        <span class="text-2xl sm:text-3xl font-extrabold tracking-tight font-sans">{{ \App\Support\Money::format($cabin->price_per_night) }}</span>
                                         <span class="text-xs sm:text-sm text-wood-200 font-medium">/ night</span>
                                     </div>
                                 </div>

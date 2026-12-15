@@ -35,4 +35,19 @@ return [
         ],
     ],
 
+    'midtrans' => [
+        /*
+        | Sandbox only unless the app itself runs in production.
+        | Server key authenticates API calls and transaction creation.
+        | Client key is the public key embedded in Snap.js.
+        | Signature secret key verifies incoming webhook notifications.
+        */
+        'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'signature_secret_key' => env('MIDTRANS_SIGNATURE_SECRET_KEY'),
+        'merchant_id' => env('MIDTRANS_MERCHANT_ID'),
+        'currency' => 'IDR',
+    ],
+
 ];

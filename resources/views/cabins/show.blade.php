@@ -59,7 +59,7 @@
 
                 {{-- Price Callout --}}
                 <div class="flex items-baseline gap-2 bg-white px-5 py-3 rounded-2xl border border-wood-100 shadow-sm">
-                    <span class="text-3xl font-extrabold text-forest-900 font-sans">${{ number_format($cabin->price_per_night, 0) }}</span>
+                    <span class="text-3xl font-extrabold text-forest-900 font-sans">{{ \App\Support\Money::format($cabin->price_per_night) }}</span>
                     <span class="text-sm text-zinc-500">/ night</span>
                 </div>
             </div>
@@ -363,7 +363,7 @@
                                          alt="{{ $sim->name }}"
                                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                                     <div class="absolute bottom-3 left-3 text-white">
-                                        <span class="text-lg font-bold">${{ number_format($sim->price_per_night, 0) }}</span>
+                                        <span class="text-lg font-bold">{{ \App\Support\Money::format($sim->price_per_night) }}</span>
                                         <span class="text-xs text-wood-200">/ night</span>
                                     </div>
                                 </div>

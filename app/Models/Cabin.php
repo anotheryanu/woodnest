@@ -43,8 +43,8 @@ class Cabin extends Model
     protected function casts(): array
     {
         return [
-            'price_per_night' => 'decimal:2',
-            'cleaning_fee' => 'decimal:2',
+            'price_per_night' => 'integer',
+            'cleaning_fee' => 'integer',
             'bathrooms' => 'decimal:1',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
@@ -89,11 +89,16 @@ class Cabin extends Model
     /**
      * Reviews submitted for this cabin.
      *
+     * Archived demo reviews are excluded so they can never be presented as
+     * genuine guest feedback nor counted in the rating cache.
+     *
      * @return HasMany<Review, $this>
      */
     public function reviews(): HasMany
     {
-        return $this->hasMany(Review::class)->where('is_published', true);
+        return $this->hasMany(Review::class)
+            ->where('is_published', true)
+            ->where('is_demo', false);
     }
 
     /**

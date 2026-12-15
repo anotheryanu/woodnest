@@ -44,7 +44,7 @@
                 </div>
                 <div class="pt-2 border-t border-beige-200 flex justify-between text-sm font-bold text-forest-900">
                     <span>Total Amount</span>
-                    <span>${{ number_format((float) $createdBooking->total_amount, 2) }}</span>
+                    <span>{{ \App\Support\Money::format($createdBooking->total_amount) }}</span>
                 </div>
             </div>
 
@@ -56,14 +56,19 @@
             </div>
 
             <div class="flex flex-col gap-2">
+                <a href="{{ route('payments.show', ['booking' => $createdBooking->booking_code]) }}"
+                   class="w-full py-3.5 px-4 rounded-xl text-xs font-bold text-wood-950 bg-gradient-to-r from-wood-300 via-wood-200 to-wood-400 hover:from-wood-200 hover:to-wood-300 transition-all text-center shadow">
+                    Complete Payment
+                </a>
+
                 <a href="{{ route('bookings.index') }}"
-                   class="w-full py-3 px-4 rounded-xl text-xs font-bold text-wood-950 bg-gradient-to-r from-wood-300 via-wood-200 to-wood-400 hover:from-wood-200 hover:to-wood-300 transition-all text-center">
+                   class="w-full py-3 px-4 rounded-xl text-xs font-bold text-forest-900 bg-beige-100 hover:bg-beige-200 transition-colors text-center">
                     View My Bookings
                 </a>
 
                 <button type="button"
                         wire:click="resetBookingForm"
-                        class="w-full py-3 px-4 rounded-xl text-xs font-semibold text-forest-900 bg-beige-100 hover:bg-beige-200 transition-colors cursor-pointer">
+                        class="w-full py-2 px-4 rounded-xl text-[11px] font-semibold text-zinc-500 hover:text-forest-900 transition-colors cursor-pointer">
                     Book Another Date
                 </button>
             </div>
@@ -72,7 +77,7 @@
         {{-- Header Price Inside Widget --}}
         <div class="flex items-baseline justify-between pb-5 border-b border-zinc-100">
             <div>
-                <span class="text-3xl font-extrabold text-charcoal-900 font-sans">${{ number_format((float) $cabin->price_per_night, 0) }}</span>
+                <span class="text-3xl font-extrabold text-charcoal-900 font-sans">{{ \App\Support\Money::format($cabin->price_per_night) }}</span>
                 <span class="text-sm text-zinc-500">/ night</span>
             </div>
             <span class="inline-flex items-center gap-1 text-xs font-bold text-charcoal-900">
@@ -166,20 +171,20 @@
             @if ($nights > 0)
                 <div class="space-y-3 text-xs text-zinc-600 pt-2">
                     <div class="flex justify-between">
-                        <span class="underline decoration-dotted">${{ number_format((float) $cabin->price_per_night, 0) }} &times; {{ $nights }} {{ Str::plural('night', $nights) }}</span>
-                        <span class="font-semibold text-charcoal-900">${{ number_format($nightlyTotal, 2) }}</span>
+                        <span class="underline decoration-dotted">{{ \App\Support\Money::format($cabin->price_per_night) }} &times; {{ $nights }} {{ Str::plural('night', $nights) }}</span>
+                        <span class="font-semibold text-charcoal-900">{{ \App\Support\Money::format($nightlyTotal) }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="underline decoration-dotted">Cleaning fee</span>
-                        <span class="font-semibold text-charcoal-900">${{ number_format($cleaningFee, 2) }}</span>
+                        <span class="font-semibold text-charcoal-900">{{ \App\Support\Money::format($cleaningFee) }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="underline decoration-dotted">WoodNest concierge fee</span>
-                        <span class="font-semibold text-charcoal-900">${{ number_format($serviceFee, 2) }}</span>
+                        <span class="font-semibold text-charcoal-900">{{ \App\Support\Money::format($serviceFee) }}</span>
                     </div>
                     <div class="pt-3 border-t border-zinc-200 flex justify-between text-sm font-bold text-forest-900">
                         <span>Total</span>
-                        <span>${{ number_format($grandTotal, 2) }}</span>
+                        <span>{{ \App\Support\Money::format($grandTotal) }}</span>
                     </div>
                 </div>
             @endif

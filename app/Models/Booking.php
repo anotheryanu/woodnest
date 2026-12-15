@@ -21,19 +21,20 @@ use Illuminate\Support\Str;
  * @property Carbon $check_out_date
  * @property int $total_nights
  * @property int $guests_count
- * @property string $nightly_price
- * @property string $cleaning_fee
- * @property string $service_fee
- * @property string $total_amount
+ * @property int $nightly_price
+ * @property int $cleaning_fee
+ * @property int $service_fee
+ * @property int $total_amount
  * @property string $status
+ * @property bool $is_demo
  * @property string|null $special_requests
  * @property Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Cabin $cabin
+ * @property-read Cabin|null $cabin
  * @property-read Payment|null $payment
- * @property-read User $user
+ * @property-read User|null $user
  */
 class Booking extends Model
 {
@@ -61,6 +62,7 @@ class Booking extends Model
         'service_fee',
         'total_amount',
         'status',
+        'is_demo',
         'special_requests',
         'cancelled_at',
         'cancellation_reason',
@@ -78,10 +80,11 @@ class Booking extends Model
             'check_out_date' => 'date',
             'total_nights' => 'integer',
             'guests_count' => 'integer',
-            'nightly_price' => 'decimal:2',
-            'cleaning_fee' => 'decimal:2',
-            'service_fee' => 'decimal:2',
-            'total_amount' => 'decimal:2',
+            'nightly_price' => 'integer',
+            'cleaning_fee' => 'integer',
+            'service_fee' => 'integer',
+            'total_amount' => 'integer',
+            'is_demo' => 'boolean',
             'cancelled_at' => 'datetime',
         ];
     }
@@ -195,7 +198,18 @@ class Booking extends Model
     }
 
     /**
-     * Whether the booking still counts as an upcoming stay.
+     * Scope query to exclude archived demo bookings.
+     *
+     * @param  Builder<Booking>  $query
+     * @return Builder<Booking>
+     */
+    public function scopeExcludingDemo(Builder $query): Builder
+    {
+        return $query->where('is_demo', false);
+    }
+
+    /**
+     * Whether this booking still counts as an upcoming stay.
      */
     public function isUpcoming(): bool
     {
@@ -247,5 +261,25 @@ class Booking extends Model
         }
 
         return $this->payment()->where('status', 'paid')->exists();
+    }
+
+    /**
+     * Whether the guest still needs to pay for this booking.
+     */
+    public function hasOutstandingPayment(): bool
+    {
+        if ($this->is_demo) {
+            return false;
+        }
+
+        if ($this->status !== self::STATUS_PENDING) {
+            return false;
+        }
+
+        if ($this->check_in_date->lt(now()->startOfDay())) {
+            return false;
+        }
+
+        return ! $this->hasPaidPayment();
     }
 }

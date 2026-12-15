@@ -46,8 +46,8 @@ class CabinSeeder extends Seeder
                 'name' => 'Pine Ridge Sanctuary',
                 'location' => 'Aspen Forest, Colorado',
                 'address' => '4200 Pine Ridge Trail, Aspen, CO 81611',
-                'price_per_night' => 340.00,
-                'cleaning_fee' => 75.00,
+                'price_per_night' => 2_600_000,
+                'cleaning_fee' => 350_000,
                 'max_guests' => 4,
                 'bedrooms' => 2,
                 'beds' => 2,
@@ -67,8 +67,8 @@ class CabinSeeder extends Seeder
                 'name' => 'Lakeside Cedar Haven',
                 'location' => 'Lake Tahoe, California',
                 'address' => '880 Emerald Bay Road, South Lake Tahoe, CA 96150',
-                'price_per_night' => 450.00,
-                'cleaning_fee' => 95.00,
+                'price_per_night' => 3_400_000,
+                'cleaning_fee' => 450_000,
                 'max_guests' => 6,
                 'bedrooms' => 3,
                 'beds' => 4,
@@ -88,8 +88,8 @@ class CabinSeeder extends Seeder
                 'name' => 'The Nordic Glass Loft',
                 'location' => 'Green Mountains, Vermont',
                 'address' => '142 Sugar Maple Lane, Stowe, VT 05672',
-                'price_per_night' => 295.00,
-                'cleaning_fee' => 60.00,
+                'price_per_night' => 2_250_000,
+                'cleaning_fee' => 300_000,
                 'max_guests' => 2,
                 'bedrooms' => 1,
                 'beds' => 1,
@@ -109,8 +109,8 @@ class CabinSeeder extends Seeder
                 'name' => 'Misty Ridge Modern Chalet',
                 'location' => 'Blue Ridge Mountains, North Carolina',
                 'address' => '710 Cloudcroft Way, Highlands, NC 28741',
-                'price_per_night' => 380.00,
-                'cleaning_fee' => 85.00,
+                'price_per_night' => 2_900_000,
+                'cleaning_fee' => 400_000,
                 'max_guests' => 5,
                 'bedrooms' => 3,
                 'beds' => 3,
@@ -129,8 +129,8 @@ class CabinSeeder extends Seeder
                 'name' => 'Cascade Redwood Hideaway',
                 'location' => 'Mount Rainier, Washington',
                 'address' => '3200 Nisqually Glacier Rd, Ashford, WA 98304',
-                'price_per_night' => 520.00,
-                'cleaning_fee' => 110.00,
+                'price_per_night' => 3_950_000,
+                'cleaning_fee' => 500_000,
                 'max_guests' => 8,
                 'bedrooms' => 4,
                 'beds' => 5,
@@ -150,8 +150,8 @@ class CabinSeeder extends Seeder
                 'name' => 'Whispering Pines A-Frame',
                 'location' => 'Smoky Mountains, Tennessee',
                 'address' => '540 Roaring Fork Rd, Gatlinburg, TN 37738',
-                'price_per_night' => 240.00,
-                'cleaning_fee' => 55.00,
+                'price_per_night' => 1_850_000,
+                'cleaning_fee' => 250_000,
                 'max_guests' => 2,
                 'bedrooms' => 1,
                 'beds' => 1,
@@ -170,8 +170,8 @@ class CabinSeeder extends Seeder
                 'name' => 'Highland Stone Castle Lodge',
                 'location' => 'Grand Teton, Wyoming',
                 'address' => '910 Moose-Wilson Rd, Jackson, WY 83001',
-                'price_per_night' => 620.00,
-                'cleaning_fee' => 130.00,
+                'price_per_night' => 4_700_000,
+                'cleaning_fee' => 600_000,
                 'max_guests' => 10,
                 'bedrooms' => 5,
                 'beds' => 6,
@@ -188,6 +188,8 @@ class CabinSeeder extends Seeder
                 'amenities' => ['Private Hot Tub', 'Nordic Sauna', 'Stone Fireplace', 'Gourmet Kitchen', 'EV Fast Charger', 'Starlink High-Speed WiFi'],
             ],
         ];
+
+        $serviceFee = (int) config('booking.service_fee');
 
         foreach ($cabinsData as $data) {
             $cabin = Cabin::firstOrCreate(
@@ -234,25 +236,32 @@ class CabinSeeder extends Seeder
             $checkIn = Carbon::parse('2026-09-10');
             $checkOut = Carbon::parse('2026-09-13');
 
-            $booking = Booking::firstOrCreate(
-                [
+            // One archived demo booking per cabin: the lookup keys on the
+            // demo flag rather than on a date, because SQLite stores date
+            // columns with a time component and a date-keyed firstOrCreate
+            // would insert a duplicate on every run.
+            $booking = Booking::where('cabin_id', $cabin->id)
+                ->where('is_demo', true)
+                ->first();
+
+            if (! $booking instanceof Booking) {
+                $booking = Booking::create([
+                    'booking_code' => Booking::generateUniqueCode(),
                     'user_id' => $demoUser->id,
                     'cabin_id' => $cabin->id,
                     'check_in_date' => $checkIn->format('Y-m-d'),
-                ],
-                [
-                    'booking_code' => Booking::generateUniqueCode(),
                     'check_out_date' => $checkOut->format('Y-m-d'),
                     'total_nights' => 3,
                     'guests_count' => 2,
                     'nightly_price' => $cabin->price_per_night,
                     'cleaning_fee' => $cabin->cleaning_fee,
-                    'service_fee' => 45.00,
-                    'total_amount' => ($cabin->price_per_night * 3) + $cabin->cleaning_fee + 45.00,
+                    'service_fee' => $serviceFee,
+                    'total_amount' => ($cabin->price_per_night * 3) + $cabin->cleaning_fee + $serviceFee,
                     'status' => 'completed',
+                    'is_demo' => true,
                     'special_requests' => 'Late check-in requested.',
-                ]
-            );
+                ]);
+            }
 
             Payment::firstOrCreate(
                 ['booking_id' => $booking->id],
@@ -261,6 +270,7 @@ class CabinSeeder extends Seeder
                     'payment_method' => 'credit_card',
                     'amount' => $booking->total_amount,
                     'status' => 'paid',
+                    'is_demo' => true,
                     'paid_at' => now()->subDays(16),
                 ]
             );
@@ -276,6 +286,7 @@ class CabinSeeder extends Seeder
                     'location_rating' => 5,
                     'comment' => 'An utterly magical stay! The tranquility and luxury details exceeded every expectation. Can not wait to return.',
                     'is_published' => true,
+                    'is_demo' => true,
                 ]
             );
 
